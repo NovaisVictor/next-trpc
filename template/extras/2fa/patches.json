@@ -1,0 +1,50 @@
+[
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:auth-imports",
+    "content": "import { twoFactor } from 'better-auth/plugins'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:auth-plugins",
+    "content": "    twoFactor({ issuer: APP_NAME }),"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:rate-limit-rules",
+    "content": "      '/two-factor/verify-totp': { window: 60, max: 5 },"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/lib/auth-client.ts",
+    "sentinel": "@extras:client-imports",
+    "content": "import { twoFactorClient } from 'better-auth/client/plugins'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/lib/auth-client.ts",
+    "sentinel": "@extras:client-plugins",
+    "content": "    twoFactorClient({ twoFactorPage: '/two-factor' }),"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/database/schema/index.ts",
+    "sentinel": "@extras:schema-exports",
+    "content": "export * from './two-factors'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/components/settings/security-section.tsx",
+    "sentinel": "@extras:security-imports",
+    "content": "import { TwoFactorSettings } from '~/components/two-factor-settings'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/components/settings/security-section.tsx",
+    "sentinel": "@extras:security-2fa-block",
+    "content": "          <TwoFactorSettings />"
+  }
+]

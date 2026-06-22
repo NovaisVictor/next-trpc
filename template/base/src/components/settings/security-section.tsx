@@ -12,6 +12,7 @@ import { Input } from '~/components/ui/input'
 import { Label } from '~/components/ui/label'
 import { authClient } from '~/lib/auth-client'
 import { mapAuthError } from '~/lib/auth-errors'
+// @extras:security-imports
 
 type AccountListItem = { providerId?: string; provider?: string }
 

@@ -116,6 +116,7 @@ Todos os campos são opcionais.
 | `@extras:signup-oauth` | `src/pages/signup.tsx` | botões OAuth |
 | `@extras:signup-magic-link` | `src/pages/signup.tsx` | UI magic-link |
 | `@extras:settings-sections` | `src/pages/settings.tsx` | `<PasskeysSection/>` etc. |
+| `@extras:security-imports` | `src/components/settings/security-section.tsx` | imports de componentes de segurança (ex.: `TwoFactorSettings`) |
 | `@extras:security-2fa-block` | `src/components/settings/security-section.tsx` | toggle 2FA |
 | `@extras:security-2fa-dialog` | `src/components/settings/security-section.tsx` | `<TwoFactorSetupDialog/>` |
 
