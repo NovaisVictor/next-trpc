@@ -108,6 +108,8 @@ Todos os campos são opcionais.
 | `@extras:client-plugins` | `src/lib/auth-client.ts` | elementos do array `plugins` do client |
 | `@extras:env-vars` | `src/server/env.ts` | chaves Zod opcionais |
 | `@extras:schema-exports` | `src/database/schema/index.ts` | `export * from './X'` |
+| `@extras:enabled-providers` | `src/server/routers/auth.ts` | flags de providers OAuth ativos (consumido pela UI) |
+| `@extras:layout-prompts` | `src/components/default-layout.tsx` | montagem de prompts (ex.: `<PasskeyPrompt/>`) |
 | `@extras:login-oauth` | `src/pages/login.tsx` | botões OAuth |
 | `@extras:login-passkey` | `src/pages/login.tsx` | botão passkey |
 | `@extras:login-magic-link` | `src/pages/login.tsx` | UI magic-link |
