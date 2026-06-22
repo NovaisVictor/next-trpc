@@ -1,0 +1,9 @@
+node_modules/
+.next/
+.env
+.DS_Store
+tmp/
+tsconfig.tsbuildinfo
+
+# repositório independente (plugin Claude Code de auth)
+plugin-auth/
