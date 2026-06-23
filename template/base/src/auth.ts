@@ -44,15 +44,17 @@ export const auth = betterAuth({
       generateId: false,
     },
     defaultCookieAttributes: {
-      sameSite: env.NODE_ENV === 'development' ? 'lax' : 'none',
-      secure: env.NODE_ENV !== 'development',
+      // Treat non-production (development + test) as local: Lax/insecure cookies
+      // so the Playwright browser accepts the session cookie over HTTP localhost.
+      sameSite: env.NODE_ENV !== 'production' ? 'lax' : 'none',
+      secure: env.NODE_ENV === 'production',
     },
   },
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
     sendResetPassword: async ({ user, url }) => {
-      if (env.NODE_ENV === 'development') {
+      if (env.NODE_ENV !== 'production') {
         console.log(`[reset-password] ${user.email} → ${url}`)
       }
       await resend.emails.send({
@@ -69,7 +71,7 @@ export const auth = betterAuth({
     autoSignInAfterVerification: true,
     expiresIn: 60 * 60,
     sendVerificationEmail: async ({ user, url }) => {
-      if (env.NODE_ENV === 'development') {
+      if (env.NODE_ENV !== 'production') {
         console.log(`[verify-email] ${user.email} → ${url}`)
       }
       await resend.emails.send({
@@ -86,7 +88,9 @@ export const auth = betterAuth({
     },
   },
   rateLimit: {
-    enabled: true,
+    // Disabled under test so repeated auth flows (signup/login) don't get
+    // throttled across e2e runs.
+    enabled: env.NODE_ENV !== 'test',
     window: 60,
     max: 20,
     customRules: {

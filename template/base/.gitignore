@@ -1,9 +1,12 @@
 node_modules/
 .next/
 .env
+.env.test
 .DS_Store
 tmp/
 tsconfig.tsbuildinfo
+playwright/.dev-logs
+playwright/test-results/
 
 # repositório independente (plugin Claude Code de auth)
 plugin-auth/

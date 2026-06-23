@@ -1,28 +1,13 @@
 import type { inferProcedureInput } from '@trpc/server'
-import { db } from '~/database/client'
-import { users } from '~/database/schema'
-import { createContextInner } from '../context'
+import { beforeEach } from 'vitest'
+import { resetDb } from '~/test/reset-db'
 import type { AppRouter } from './_app'
-import { createCaller } from './_app'
+import { anonCaller, callerFor, ensureUser } from './test-context'
 
-const TEST_USER_ID = '11111111-1111-1111-1111-111111111111'
-
-async function ensureTestUser() {
-  await db
-    .insert(users)
-    .values({
-      id: TEST_USER_ID,
-      name: 'Test User',
-      email: 'test@example.com',
-      emailVerified: true,
-      role: 'user',
-    })
-    .onConflictDoNothing({ target: users.id })
-}
+beforeEach(resetDb)
 
 test('add requires auth', async () => {
-  const ctx = await createContextInner({ user: null, session: null, headers: new Headers() })
-  const caller = createCaller(ctx)
+  const caller = await anonCaller()
 
   await expect(
     caller.post.add({ title: 'unauth', text: 'should fail' }),
@@ -30,16 +15,8 @@ test('add requires auth', async () => {
 })
 
 test('add and get post (authenticated)', async () => {
-  await ensureTestUser()
-
-  const ctx = await createContextInner({
-    // biome-ignore lint/suspicious/noExplicitAny: test only — minimal session shape
-    user: { id: TEST_USER_ID, name: 'Test User', role: 'user' } as any,
-    // biome-ignore lint/suspicious/noExplicitAny: test only
-    session: { id: 'test-session', userId: TEST_USER_ID } as any,
-    headers: new Headers(),
-  })
-  const caller = createCaller(ctx)
+  const user = await ensureUser()
+  const caller = await callerFor({ user: { id: user.id } })
 
   const input: inferProcedureInput<AppRouter['post']['add']> = {
     text: 'hello test',

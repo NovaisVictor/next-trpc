@@ -3,7 +3,7 @@ import { env } from "./src/server/env";
 
 export default defineConfig({
   schema: "./src/database/schema/**",
-  out: "./src/tabase/migrations",
+  out: "./src/database/migrations",
   dialect: "postgresql",
   dbCredentials: {
     url: env.DATABASE_URL,
