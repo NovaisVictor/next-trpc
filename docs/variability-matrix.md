@@ -645,22 +645,26 @@ Nenhum. Todas as features coexistem.
 
 ## 6. Validação manual
 
-Doc validado quando aplicar manualmente cada combo + add-on no template base e:
+> **Implementado.** O template foi extraído em `template/base/` + `template/extras/` e há um materializador (`scripts/materialize.ts`). Validação automatizada via materialização + `pnpm typecheck`. Ver [[plano-extracao-cli]] e [[extras-contract]]. Correções de design encontradas na extração estão em §0.2 do plano (destaques: `resend`/`@better-auth/i18n` são **base**, não features; UI feature-specific é **componentizada**).
 
-1. `bun run typecheck` ✅
-2. `bun run test-unit` ✅
-3. `bun run db-migrate-dev` ✅
-4. `bun dev` → endpoints `/api/auth/*` respondem ✅
+Gate por combo: materializar → `pnpm install` → `biome check --write` → `pnpm typecheck`.
 
-Cobertura mínima:
+1. `pnpm typecheck` ✅ (todos os combos abaixo, exit 0)
+2. `pnpm test-unit` — ⏳ pendente (requer PostgreSQL)
+3. `pnpm db-migrate-dev` — ⏳ pendente (requer PostgreSQL)
+4. `pnpm dev` → `/api/auth/*` — ⏳ pendente (runtime + DB)
 
-- [ ] Base — projeto atual.
-- [ ] Combo `email` (= base, no-op)
-- [ ] Combo `social` + Google + GitHub
-- [ ] Combo `passwordless` (magic-link + passkey, sem email/password)
-- [ ] Combo `all` + todos OAuth providers
-- [ ] Combo `email` + add-on `2fa`
-- [ ] Combo `social` + add-ons `2fa` + `organization` (full house) — valida dedup de resend
+Cobertura (typecheck verde, validado 2026-06-23):
+
+- [x] Base / Combo `email` (= base, no-op) — typecheck ✅
+- [x] Combo `social` + Google + GitHub — typecheck ✅
+- [x] Combo `passwordless` (magic-link + passkey; `emailAndPassword` removido do `auth.ts`) — typecheck ✅
+- [x] Combo `all` + todos OAuth (google, github, discord, apple) — typecheck ✅
+- [x] Combo `email` + add-on `2fa` — typecheck ✅
+- [x] Combo `social` + add-ons `2fa` + `organization` (full house) — typecheck ✅
+- [x] Invariante: `all` + `2fa` ≡ oráculo `src/` (paridade funcional de plugins/providers) ✅
+
+> **Falta antes do npm:** validação de runtime com PostgreSQL (itens 2-4) e a CLI (`cli/`, doc §7.2).
 
 ---
 
