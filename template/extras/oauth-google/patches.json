@@ -1,0 +1,38 @@
+[
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:social-providers",
+    "content": "if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {\n  socialProviders.google = {\n    clientId: env.GOOGLE_CLIENT_ID,\n    clientSecret: env.GOOGLE_CLIENT_SECRET,\n  }\n}"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/server/routers/auth.ts",
+    "sentinel": "@extras:enabled-providers",
+    "content": "      google: !!(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET),"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/login.tsx",
+    "sentinel": "@extras:login-imports",
+    "content": "import { GoogleLoginButton } from '~/components/auth/google-login-button'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/login.tsx",
+    "sentinel": "@extras:login-oauth",
+    "content": "          <GoogleLoginButton />"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/signup.tsx",
+    "sentinel": "@extras:signup-imports",
+    "content": "import { GoogleLoginButton } from '~/components/auth/google-login-button'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/signup.tsx",
+    "sentinel": "@extras:signup-oauth",
+    "content": "          <GoogleLoginButton />"
+  }
+]

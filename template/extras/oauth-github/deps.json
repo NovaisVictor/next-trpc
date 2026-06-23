@@ -1,0 +1,8 @@
+{
+  "env": {
+    "GITHUB_CLIENT_ID": "z.string().min(1).optional()",
+    "GITHUB_CLIENT_SECRET": "z.string().min(1).optional()"
+  },
+  "envExample": ["GITHUB_CLIENT_ID=", "GITHUB_CLIENT_SECRET="],
+  "callbacks": ["http://localhost:3000/api/auth/callback/github"]
+}

@@ -1,6 +1,7 @@
 import Head from 'next/head'
 import type { ReactNode } from 'react'
 import { SiteHeader } from './site-header'
+// @extras:layout-imports
 
 interface DefaultLayoutProps {
   children: ReactNode

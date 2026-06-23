@@ -16,6 +16,7 @@ import { Label } from '~/components/ui/label'
 import { authClient, signIn } from '~/lib/auth-client'
 import { mapAuthError } from '~/lib/auth-errors'
 import type { NextPageWithLayout } from './_app'
+// @extras:login-imports
 
 const LoginPage: NextPageWithLayout = () => {
   const router = useRouter()

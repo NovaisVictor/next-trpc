@@ -1,0 +1,38 @@
+[
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:social-providers",
+    "content": "if (env.DISCORD_CLIENT_ID && env.DISCORD_CLIENT_SECRET) {\n  socialProviders.discord = {\n    clientId: env.DISCORD_CLIENT_ID,\n    clientSecret: env.DISCORD_CLIENT_SECRET,\n  }\n}"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/server/routers/auth.ts",
+    "sentinel": "@extras:enabled-providers",
+    "content": "      discord: Boolean(process.env.DISCORD_CLIENT_ID && process.env.DISCORD_CLIENT_SECRET),"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/login.tsx",
+    "sentinel": "@extras:login-imports",
+    "content": "import { DiscordLoginButton } from '~/components/auth/discord-login-button'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/login.tsx",
+    "sentinel": "@extras:login-oauth",
+    "content": "          <DiscordLoginButton />"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/signup.tsx",
+    "sentinel": "@extras:signup-imports",
+    "content": "import { DiscordLoginButton } from '~/components/auth/discord-login-button'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/signup.tsx",
+    "sentinel": "@extras:signup-oauth",
+    "content": "              <DiscordLoginButton />"
+  }
+]

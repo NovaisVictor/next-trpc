@@ -1,0 +1,50 @@
+[
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:auth-imports",
+    "content": "import { generateAppleClientSecret } from '~/lib/apple-client-secret'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:social-providers",
+    "content": "if (env.APPLE_CLIENT_ID && env.APPLE_TEAM_ID && env.APPLE_KEY_ID && env.APPLE_PRIVATE_KEY) {\n  const appleClientId = env.APPLE_CLIENT_ID\n  const appleTeamId = env.APPLE_TEAM_ID\n  const appleKeyId = env.APPLE_KEY_ID\n  const applePrivateKey = env.APPLE_PRIVATE_KEY\n  const appleBundleIdentifier = env.APPLE_APP_BUNDLE_IDENTIFIER\n  socialProviders.apple = async () => ({\n    clientId: appleClientId,\n    clientSecret: await generateAppleClientSecret(\n      appleClientId,\n      appleTeamId,\n      appleKeyId,\n      applePrivateKey,\n    ),\n    appBundleIdentifier: appleBundleIdentifier,\n  })\n}"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:trusted-origins",
+    "content": "    'https://appleid.apple.com',"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/server/routers/auth.ts",
+    "sentinel": "@extras:enabled-providers",
+    "content": "      apple: Boolean(process.env.APPLE_CLIENT_ID && process.env.APPLE_TEAM_ID && process.env.APPLE_KEY_ID && process.env.APPLE_PRIVATE_KEY),"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/login.tsx",
+    "sentinel": "@extras:login-imports",
+    "content": "import { AppleLoginButton } from '~/components/auth/apple-login-button'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/login.tsx",
+    "sentinel": "@extras:login-oauth",
+    "content": "          <AppleLoginButton />"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/signup.tsx",
+    "sentinel": "@extras:signup-imports",
+    "content": "import { AppleLoginButton } from '~/components/auth/apple-login-button'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/signup.tsx",
+    "sentinel": "@extras:signup-oauth",
+    "content": "              <AppleLoginButton />"
+  }
+]

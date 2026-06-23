@@ -1,0 +1,8 @@
+{
+  "env": {
+    "DISCORD_CLIENT_ID": "z.string().min(1).optional()",
+    "DISCORD_CLIENT_SECRET": "z.string().min(1).optional()"
+  },
+  "envExample": ["DISCORD_CLIENT_ID=", "DISCORD_CLIENT_SECRET="],
+  "callbacks": ["http://localhost:3000/api/auth/callback/discord"]
+}

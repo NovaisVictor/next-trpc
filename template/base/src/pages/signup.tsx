@@ -16,6 +16,7 @@ import { Label } from '~/components/ui/label'
 import { signUp } from '~/lib/auth-client'
 import { mapAuthError } from '~/lib/auth-errors'
 import type { NextPageWithLayout } from './_app'
+// @extras:signup-imports
 
 const SignupPage: NextPageWithLayout = () => {
   const [isPending, setIsPending] = useState(false)

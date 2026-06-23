@@ -10,10 +10,17 @@ import { env } from '~/server/env'
 
 const APP_NAME = 'Next · tRPC'
 
-type SocialProviderEntry = {
-  clientId: string
-  clientSecret: string
-}
+type SocialProviderEntry =
+  | {
+      clientId: string
+      clientSecret: string
+    }
+  // Some providers (e.g. Apple) require an async factory to mint a short-lived client secret.
+  | (() => Promise<{
+      clientId: string
+      clientSecret: string
+      appBundleIdentifier?: string
+    }>)
 
 const socialProviders: Record<string, SocialProviderEntry> = {}
 // @extras:social-providers

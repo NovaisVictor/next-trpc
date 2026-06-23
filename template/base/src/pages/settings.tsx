@@ -7,6 +7,7 @@ import { SessionsSection } from '~/components/settings/sessions-section'
 import { Skeleton } from '~/components/ui/skeleton'
 import { useSession } from '~/lib/auth-client'
 import type { NextPageWithLayout } from './_app'
+// @extras:settings-imports
 
 const SettingsPage: NextPageWithLayout = () => {
   const router = useRouter()

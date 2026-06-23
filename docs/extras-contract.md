@@ -109,12 +109,16 @@ Todos os campos são opcionais.
 | `@extras:env-vars` | `src/server/env.ts` | chaves Zod opcionais |
 | `@extras:schema-exports` | `src/database/schema/index.ts` | `export * from './X'` |
 | `@extras:enabled-providers` | `src/server/routers/auth.ts` | flags de providers OAuth ativos (consumido pela UI) |
+| `@extras:layout-imports` | `src/components/default-layout.tsx` | imports de componentes de `default-layout.tsx` |
 | `@extras:layout-prompts` | `src/components/default-layout.tsx` | montagem de prompts (ex.: `<PasskeyPrompt/>`) |
+| `@extras:login-imports` | `src/pages/login.tsx` | imports de componentes de `login.tsx` |
 | `@extras:login-oauth` | `src/pages/login.tsx` | botões OAuth |
 | `@extras:login-passkey` | `src/pages/login.tsx` | botão passkey |
 | `@extras:login-magic-link` | `src/pages/login.tsx` | UI magic-link |
+| `@extras:signup-imports` | `src/pages/signup.tsx` | imports de componentes de `signup.tsx` |
 | `@extras:signup-oauth` | `src/pages/signup.tsx` | botões OAuth |
 | `@extras:signup-magic-link` | `src/pages/signup.tsx` | UI magic-link |
+| `@extras:settings-imports` | `src/pages/settings.tsx` | imports de componentes de `settings.tsx` |
 | `@extras:settings-sections` | `src/pages/settings.tsx` | `<PasskeysSection/>` etc. |
 | `@extras:security-imports` | `src/components/settings/security-section.tsx` | imports de componentes de segurança (ex.: `TwoFactorSettings`) |
 | `@extras:security-2fa-block` | `src/components/settings/security-section.tsx` | toggle 2FA |

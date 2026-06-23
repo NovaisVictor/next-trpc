@@ -1,0 +1,49 @@
+[
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:auth-imports",
+    "content": "import { organization } from 'better-auth/plugins'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:auth-plugins",
+    "content": "    organization({\n      async sendInvitationEmail(data) {\n        const inviteLink = `${env.APP_URL}/invite/${data.id}`\n        if (env.NODE_ENV === 'development') {\n          console.log(`[org-invite] ${data.email} → ${inviteLink}`)\n        }\n        await resend.emails.send({\n          from: FROM_EMAIL,\n          to: data.email,\n          subject: `Convite para ${data.organization.name} — ${APP_NAME}`,\n          html: `<p>Você foi convidado por ${data.inviter.user.name} para participar de <strong>${data.organization.name}</strong>.</p><p><a href=\"${inviteLink}\">Aceitar convite</a></p>`,\n        })\n      },\n    }),"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/lib/auth-client.ts",
+    "sentinel": "@extras:client-imports",
+    "content": "import { organizationClient } from 'better-auth/client/plugins'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/lib/auth-client.ts",
+    "sentinel": "@extras:client-plugins",
+    "content": "    organizationClient(),"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/database/schema/index.ts",
+    "sentinel": "@extras:schema-exports",
+    "content": "export * from './invitations'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/database/schema/index.ts",
+    "sentinel": "@extras:schema-exports",
+    "content": "export * from './members'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/database/schema/index.ts",
+    "sentinel": "@extras:schema-exports",
+    "content": "export * from './organizations'"
+  },
+  {
+    "op": "append-column",
+    "file": "src/database/schema/sessions.ts",
+    "content": "  activeOrganizationId: uuid('active_organization_id'),"
+  }
+]

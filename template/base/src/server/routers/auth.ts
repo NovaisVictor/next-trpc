@@ -4,9 +4,11 @@ import { auth } from '~/auth'
 import { protectedProcedure, publicProcedure, router } from '../trpc'
 
 export const authRouter = router({
-  enabledProviders: publicProcedure.query(() => ({
-    // @extras:enabled-providers
-  })),
+  enabledProviders: publicProcedure.query(() => {
+    return {
+      // @extras:enabled-providers
+    }
+  }),
 
   setPassword: protectedProcedure
     .input(

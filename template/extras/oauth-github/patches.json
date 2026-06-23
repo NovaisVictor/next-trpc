@@ -1,0 +1,38 @@
+[
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:social-providers",
+    "content": "if (env.GITHUB_CLIENT_ID && env.GITHUB_CLIENT_SECRET) {\n  socialProviders.github = {\n    clientId: env.GITHUB_CLIENT_ID,\n    clientSecret: env.GITHUB_CLIENT_SECRET,\n  }\n}"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/server/routers/auth.ts",
+    "sentinel": "@extras:enabled-providers",
+    "content": "      github: !!(process.env.GITHUB_CLIENT_ID && process.env.GITHUB_CLIENT_SECRET),"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/login.tsx",
+    "sentinel": "@extras:login-imports",
+    "content": "import { GitHubLoginButton } from '~/components/auth/github-login-button'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/login.tsx",
+    "sentinel": "@extras:login-oauth",
+    "content": "          <GitHubLoginButton />"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/signup.tsx",
+    "sentinel": "@extras:signup-imports",
+    "content": "import { GitHubLoginButton } from '~/components/auth/github-login-button'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/signup.tsx",
+    "sentinel": "@extras:signup-oauth",
+    "content": "          <GitHubLoginButton />"
+  }
+]

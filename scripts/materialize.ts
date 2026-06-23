@@ -591,6 +591,15 @@ export async function materialize(
     }
   }
 
+  // 3d. Combo-level tweaks: passwordless drops email+password sign-in (doc §4.4).
+  if (opts.combo === 'passwordless') {
+    applyPatches(
+      opts.outDir,
+      [{ op: 'remove-key', file: 'src/auth.ts', key: 'emailAndPassword' }],
+      'passwordless',
+    )
+  }
+
   // 4. Cleanup unfilled sentinels.
   cleanupSentinels(opts.outDir)
 

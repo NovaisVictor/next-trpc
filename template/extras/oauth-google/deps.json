@@ -1,0 +1,8 @@
+{
+  "env": {
+    "GOOGLE_CLIENT_ID": "z.string().min(1).optional()",
+    "GOOGLE_CLIENT_SECRET": "z.string().min(1).optional()"
+  },
+  "envExample": ["GOOGLE_CLIENT_ID=", "GOOGLE_CLIENT_SECRET="],
+  "callbacks": ["http://localhost:3000/api/auth/callback/google"]
+}
