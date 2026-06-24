@@ -5,7 +5,7 @@ node_modules/
 .DS_Store
 tmp/
 tsconfig.tsbuildinfo
-playwright/.dev-logs
+playwright/.dev-logs*
 playwright/test-results/
 
 # repositório independente (plugin Claude Code de auth)
