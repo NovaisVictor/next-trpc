@@ -645,26 +645,30 @@ Nenhum. Todas as features coexistem.
 
 ## 6. Validação manual
 
-> **Implementado.** O template foi extraído em `template/base/` + `template/extras/` e há um materializador (`scripts/materialize.ts`). Validação automatizada via materialização + `pnpm typecheck`. Ver [[plano-extracao-cli]] e [[extras-contract]]. Correções de design encontradas na extração estão em §0.2 do plano (destaques: `resend`/`@better-auth/i18n` são **base**, não features; UI feature-specific é **componentizada**).
+> **Implementado + validado em runtime.** O template foi extraído em `template/base/` + `template/extras/` com um materializador (`scripts/materialize.ts`) e um harness de matriz (`scripts/test-combos.ts`, `pnpm test-combos`). Ver [[plano-extracao-cli]] e [[extras-contract]]. Correções de design encontradas na extração estão em §0.2 do plano (destaques: `resend`/`@better-auth/i18n` são **base**, não features; UI feature-specific é **componentizada**).
 
-Gate por combo: materializar → `pnpm install` → `biome check --write` → `pnpm typecheck`.
+**Isolamento de teste:** banco DEDICADO por combo (`next_trpc_test_<id>`), selecionado por `NODE_ENV=test` via `.env.test`; guard fail-closed recusa rodar fora de `*_test`; `resetDb()` (TRUNCATE CASCADE) entre testes. Dados de dev nunca são tocados.
 
-1. `pnpm typecheck` ✅ (todos os combos abaixo, exit 0)
-2. `pnpm test-unit` — ⏳ pendente (requer PostgreSQL)
-3. `pnpm db-migrate-dev` — ⏳ pendente (requer PostgreSQL)
-4. `pnpm dev` → `/api/auth/*` — ⏳ pendente (runtime + DB)
+Gate por combo (`pnpm test-combos`): materializar → `pnpm install` → `pnpm db-test-setup` (cria DB + `drizzle-kit push`) → `typecheck` → `test-unit` (Vitest, `createCaller`) → `test-e2e` (Playwright).
 
-Cobertura (typecheck verde, validado 2026-06-23):
+1. `pnpm typecheck` ✅ (6/6 combos)
+2. `pnpm test-unit` ✅ (6/6 — auth router, middlewares `2fa`/`org`, flags OAuth, apple-client-secret)
+3. `pnpm db-test-setup` (`drizzle-kit push`) ✅ (6/6)
+4. `pnpm test-e2e` ✅ (6/6 — e2e real: signup→verify→login→settings→logout, forgot/reset, 2FA TOTP, magic-link; smoke: passkey/OAuth)
 
-- [x] Base / Combo `email` (= base, no-op) — typecheck ✅
-- [x] Combo `social` + Google + GitHub — typecheck ✅
-- [x] Combo `passwordless` (magic-link + passkey; `emailAndPassword` removido do `auth.ts`) — typecheck ✅
-- [x] Combo `all` + todos OAuth (google, github, discord, apple) — typecheck ✅
-- [x] Combo `email` + add-on `2fa` — typecheck ✅
-- [x] Combo `social` + add-ons `2fa` + `organization` (full house) — typecheck ✅
+Cobertura (matriz completa verde, validado 2026-06-24):
+
+- [x] Base / Combo `email` (= base, no-op) — typecheck + unit + e2e ✅
+- [x] Combo `social` + Google + GitHub — ✅
+- [x] Combo `passwordless` (magic-link + passkey; `emailAndPassword` removido; flows de senha skipados) — ✅
+- [x] Combo `all` + todos OAuth (google, github, discord, apple) — ✅
+- [x] Combo `email` + add-on `2fa` — ✅
+- [x] Combo `social` + add-ons `2fa` + `organization` (full house) — ✅
 - [x] Invariante: `all` + `2fa` ≡ oráculo `src/` (paridade funcional de plugins/providers) ✅
 
-> **Falta antes do npm:** validação de runtime com PostgreSQL (itens 2-4) e a CLI (`cli/`, doc §7.2).
+> **Gaps de teste documentados:** passkey é só smoke de UI (WebAuthn real exigiria virtual authenticator); OAuth é smoke + integração de flags (sem round-trip real ao provider); `setPassword` (sucesso) e org ponta-a-ponta cobertos parcialmente (sem router de org ainda).
+>
+> **Falta antes do npm:** a CLI (`cli/`, doc §7.2-7.4).
 
 ---
 
