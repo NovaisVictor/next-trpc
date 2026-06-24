@@ -9,7 +9,7 @@
     "op": "insert-at-sentinel",
     "file": "src/auth.ts",
     "sentinel": "@extras:auth-plugins",
-    "content": "    magicLink({\n      sendMagicLink: async ({ email, url }) => {\n        if (env.NODE_ENV === 'development') {\n          console.log(`[magic-link] ${email} → ${url}`)\n        }\n        await resend.emails.send({\n          from: FROM_EMAIL,\n          to: email,\n          subject: `Sign in to ${APP_NAME}`,\n          html: `<p>Click to sign in: <a href=\"${url}\">${url}</a></p>`,\n        })\n      },\n    }),"
+    "content": "    magicLink({\n      sendMagicLink: async ({ email, url }) => {\n        if (env.NODE_ENV !== 'production') {\n          console.log(`[magic-link] ${email} → ${url}`)\n        }\n        await resend.emails.send({\n          from: FROM_EMAIL,\n          to: email,\n          subject: `Sign in to ${APP_NAME}`,\n          html: `<p>Click to sign in: <a href=\"${url}\">${url}</a></p>`,\n        })\n      },\n    }),"
   },
   {
     "op": "insert-at-sentinel",
