@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { waitForLink } from './support/dev-mailbox'
+import { dismissPasskeyPrompt } from './support/passkey-prompt'
 
 /**
  * Presence smoke test for the `passkey` extra. WebAuthn can't be exercised
@@ -33,6 +34,10 @@ test('passkeys section renders on /settings', async ({ page }) => {
   await page.waitForLoadState('networkidle')
 
   await page.goto('/settings')
+  // The registration prompt opens after login and also renders an
+  // "Adicionar passkey" button; dismiss it so the assertion targets the
+  // PasskeysSection's button unambiguously (no strict-mode double match).
+  await dismissPasskeyPrompt(page)
   await expect(page.getByText('Passkeys')).toBeVisible()
   await expect(
     page.getByRole('button', { name: 'Adicionar passkey' }),

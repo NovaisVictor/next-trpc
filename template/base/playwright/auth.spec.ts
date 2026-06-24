@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 import { waitForLink } from './support/dev-mailbox'
+import { emailPasswordEnabled } from './support/email-password'
+import { dismissPasskeyPrompt } from './support/passkey-prompt'
 
 /**
  * End-to-end coverage of the email + password auth flows the base template
@@ -12,6 +14,15 @@ import { waitForLink } from './support/dev-mailbox'
  */
 
 test.describe.configure({ mode: 'serial' })
+
+// The `passwordless` combo removes email + password sign-in, so these flows
+// have nothing to exercise there. Detect once and skip the whole file.
+test.beforeEach(async ({ page }) => {
+  test.skip(
+    !(await emailPasswordEnabled(page)),
+    'email + password auth is disabled in this combo (passwordless)',
+  )
+})
 
 const PASSWORD = 'sup3r-secret-pw'
 
@@ -70,6 +81,10 @@ test('signup, verify email, login, see settings, logout', async ({ page }) => {
   ).toBeVisible()
   await expect(page.getByLabel('Email')).toHaveValue(email)
 
+  // With the passkey extra the registration prompt opens over the header after
+  // login; clear it so the user-menu click isn't intercepted by its overlay.
+  await dismissPasskeyPrompt(page)
+
   // Log out via the user menu in the header.
   await page.getByRole('button', { name: 'Menu do usuário' }).click()
   await page.getByRole('menuitem', { name: 'Sair' }).click()
@@ -90,6 +105,9 @@ test('forgot password, reset, login with new password', async ({ page }) => {
 
   // Request a password reset.
   await page.goto('/forgot-password')
+  // autoSignInAfterVerification leaves us logged in, so the passkey extra's
+  // registration prompt may open and intercept clicks; clear it first.
+  await dismissPasskeyPrompt(page)
   await page.getByLabel('Email').fill(email)
   await page.getByRole('button', { name: 'Enviar link' }).click()
   await expect(page.getByText(/enviamos um link/i)).toBeVisible()
