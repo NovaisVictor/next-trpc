@@ -19,6 +19,7 @@
     "test-unit": "vitest",
     "test-e2e": "playwright test",
     "test-start": "run-s test-unit test-e2e",
+    "test-combos": "tsx scripts/test-combos.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
