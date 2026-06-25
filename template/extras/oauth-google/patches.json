@@ -34,5 +34,11 @@
     "file": "src/pages/signup.tsx",
     "sentinel": "@extras:signup-oauth",
     "content": "          <GoogleLoginButton />"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/auth.ts",
+    "sentinel": "@extras:trusted-providers",
+    "content": "        \"google\","
   }
 ]
