@@ -20,6 +20,7 @@
     "test-e2e": "playwright test",
     "test-start": "run-s test-unit test-e2e",
     "test-combos": "tsx scripts/test-combos.ts",
+    "try-combo": "tsx scripts/try-combo.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
