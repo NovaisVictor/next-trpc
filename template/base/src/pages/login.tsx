@@ -18,6 +18,14 @@ import { mapAuthError } from '~/lib/auth-errors'
 import type { NextPageWithLayout } from './_app'
 // @extras:login-imports
 
+// Only accept relative paths (start with a single `/`) to avoid open-redirect
+// via `//evil.com` or absolute URLs in the `callbackUrl` query param.
+function safeCallbackUrl(value: unknown): string {
+  if (typeof value !== 'string') return '/'
+  if (!value.startsWith('/') || value.startsWith('//')) return '/'
+  return value
+}
+
 const LoginPage: NextPageWithLayout = () => {
   const router = useRouter()
   const [isPending, setIsPending] = useState(false)
@@ -48,7 +56,7 @@ const LoginPage: NextPageWithLayout = () => {
       return
     }
 
-    router.push('/')
+    router.push(safeCallbackUrl(router.query.callbackUrl))
   }
 
   async function handleResendVerification() {

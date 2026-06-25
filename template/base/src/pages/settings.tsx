@@ -1,6 +1,7 @@
 import { useRouter } from 'next/router'
 import { useEffect } from 'react'
 import { DangerSection } from '~/components/settings/danger-section'
+import { LinkedAccountsSection } from '~/components/settings/linked-accounts-section'
 import { ProfileSection } from '~/components/settings/profile-section'
 import { SecuritySection } from '~/components/settings/security-section'
 import { SessionsSection } from '~/components/settings/sessions-section'
@@ -38,6 +39,7 @@ const SettingsPage: NextPageWithLayout = () => {
 
       <ProfileSection user={session.user} />
       <SecuritySection />
+      <LinkedAccountsSection />
       {/* @extras:settings-sections */}
       <SessionsSection currentSessionId={session.session.id} />
       <DangerSection />

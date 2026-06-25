@@ -109,6 +109,9 @@ Todos os campos são opcionais.
 | `@extras:env-vars` | `src/server/env.ts` | chaves Zod opcionais |
 | `@extras:schema-exports` | `src/database/schema/index.ts` | `export * from './X'` |
 | `@extras:enabled-providers` | `src/server/routers/auth.ts` | flags de providers OAuth ativos (consumido pela UI) |
+| `@extras:site-header-imports` | `src/components/site-header.tsx` | imports de componentes do header |
+| `@extras:site-header-actions` | `src/components/site-header.tsx` | ações no header (antes de `<ThemeToggle/>`) |
+| `@extras:trusted-providers` | `src/auth.ts` | provedores em `account.accountLinking.trustedProviders` |
 | `@extras:layout-imports` | `src/components/default-layout.tsx` | imports de componentes de `default-layout.tsx` |
 | `@extras:layout-prompts` | `src/components/default-layout.tsx` | montagem de prompts (ex.: `<PasskeyPrompt/>`) |
 | `@extras:login-imports` | `src/pages/login.tsx` | imports de componentes de `login.tsx` |

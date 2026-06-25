@@ -15,7 +15,11 @@ import * as path from 'node:path'
  * line appears asynchronously after the triggering action.
  */
 
-export type MailKind = 'verify-email' | 'reset-password' | 'magic-link'
+export type MailKind =
+  | 'verify-email'
+  | 'reset-password'
+  | 'magic-link'
+  | 'change-email'
 
 const LOG_FILE = path.join(__dirname, '..', '.dev-logs.txt')
 

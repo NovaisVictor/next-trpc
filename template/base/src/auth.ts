@@ -86,6 +86,32 @@ export const auth = betterAuth({
     deleteUser: {
       enabled: true,
     },
+    changeEmail: {
+      enabled: true,
+      // Confirmation is sent to the CURRENT email (only fires when it is
+      // already verified); following the link applies the change.
+      sendChangeEmailConfirmation: async ({ user, newEmail, url }) => {
+        // Log the RECIPIENT (current email) for dev-mailbox consistency with
+        // the other email kinds — the confirmation goes to the current address.
+        if (env.NODE_ENV !== 'production') {
+          console.log(`[change-email] ${user.email} → ${url}`)
+        }
+        await resend.emails.send({
+          from: FROM_EMAIL,
+          to: user.email,
+          subject: `Confirme a alteração de email — ${APP_NAME}`,
+          html: `<p>Olá ${user.name ?? ''},</p><p>Recebemos um pedido para alterar o email da sua conta para <strong>${newEmail}</strong>. Clique abaixo para confirmar:</p><p><a href="${url}">${url}</a></p><p>Se não foi você, ignore este email.</p>`,
+        })
+      },
+    },
+  },
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: [
+        // @extras:trusted-providers
+      ],
+    },
   },
   rateLimit: {
     // Disabled under test so repeated auth flows (signup/login) don't get

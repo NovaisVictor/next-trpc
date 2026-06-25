@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { ThemeToggle } from './theme-toggle'
 import { UserMenu } from './user-menu'
+// @extras:site-header-imports
 
 export function SiteHeader() {
   return (
@@ -13,6 +14,7 @@ export function SiteHeader() {
           Next · tRPC
         </Link>
         <div className="flex items-center gap-2">
+          {/* @extras:site-header-actions */}
           <ThemeToggle />
           <UserMenu />
         </div>
