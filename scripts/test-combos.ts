@@ -79,6 +79,17 @@ function tryStage(cmd: string, dir: string): 'pass' | 'fail' {
   }
 }
 
+// Playwright's webServer command pipes through `tee`, which can leave the
+// `next` child orphaned holding port 3000 after a run. Across sequential
+// combos that collides ("port already used"). Free it before/after each e2e.
+function freePort(port: number): void {
+  try {
+    execSync(`lsof -ti tcp:${port} | xargs kill -9`, { stdio: 'ignore' })
+  } catch {
+    // nothing listening — fine
+  }
+}
+
 async function main(): Promise<void> {
   const filter = process.env.COMBO_FILTER?.split(',').map((s) => s.trim())
   const combos = filter
@@ -122,10 +133,12 @@ async function main(): Promise<void> {
 
     result.typecheck = tryStage('pnpm typecheck', out)
     result['test-unit'] = tryStage('pnpm exec vitest run', out)
+    freePort(3000)
     result['test-e2e'] = tryStage(
       'PLAYWRIGHT_HEADLESS=1 pnpm exec playwright test',
       out,
     )
+    freePort(3000)
   }
 
   // Matrix
