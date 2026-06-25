@@ -9,7 +9,7 @@
     "op": "insert-at-sentinel",
     "file": "src/auth.ts",
     "sentinel": "@extras:auth-plugins",
-    "content": "    organization({\n      async sendInvitationEmail(data) {\n        const inviteLink = `${env.APP_URL}/invite/${data.id}`\n        if (env.NODE_ENV === 'development') {\n          console.log(`[org-invite] ${data.email} → ${inviteLink}`)\n        }\n        await resend.emails.send({\n          from: FROM_EMAIL,\n          to: data.email,\n          subject: `Convite para ${data.organization.name} — ${APP_NAME}`,\n          html: `<p>Você foi convidado por ${data.inviter.user.name} para participar de <strong>${data.organization.name}</strong>.</p><p><a href=\"${inviteLink}\">Aceitar convite</a></p>`,\n        })\n      },\n    }),"
+    "content": "    organization({\n      async sendInvitationEmail(data) {\n        const inviteLink = `${env.APP_URL}/invite/${data.id}`\n        if (env.NODE_ENV !== 'production') {\n          console.log(`[org-invite] ${data.email} → ${inviteLink}`)\n        }\n        await resend.emails.send({\n          from: FROM_EMAIL,\n          to: data.email,\n          subject: `Convite para ${data.organization.name} — ${APP_NAME}`,\n          html: `<p>Você foi convidado por ${data.inviter.user.name} para participar de <strong>${data.organization.name}</strong>.</p><p><a href=\"${inviteLink}\">Aceitar convite</a></p>`,\n        })\n      },\n    }),"
   },
   {
     "op": "insert-at-sentinel",
@@ -45,5 +45,41 @@
     "op": "append-column",
     "file": "src/database/schema/sessions.ts",
     "content": "  activeOrganizationId: uuid('active_organization_id'),"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/components/site-header.tsx",
+    "sentinel": "@extras:site-header-imports",
+    "content": "import { OrgSwitcher } from '~/components/org/org-switcher'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/components/site-header.tsx",
+    "sentinel": "@extras:site-header-actions",
+    "content": "<OrgSwitcher />"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/settings.tsx",
+    "sentinel": "@extras:settings-imports",
+    "content": "import { MembersSection } from '~/components/settings/members-section'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/settings.tsx",
+    "sentinel": "@extras:settings-imports",
+    "content": "import { OrgDangerSection } from '~/components/settings/org-danger-section'"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/settings.tsx",
+    "sentinel": "@extras:settings-sections",
+    "content": "<MembersSection />"
+  },
+  {
+    "op": "insert-at-sentinel",
+    "file": "src/pages/settings.tsx",
+    "sentinel": "@extras:settings-sections",
+    "content": "<OrgDangerSection />"
   }
 ]
