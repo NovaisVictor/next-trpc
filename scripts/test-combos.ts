@@ -86,7 +86,7 @@ async function main(): Promise<void> {
     : COMBOS
 
   fs.mkdirSync(WORKDIR, { recursive: true })
-  const results: Record<string, Result> = {}
+  const results: Record<string, Result | null> = {}
 
   for (const c of combos) {
     const out = path.join(WORKDIR, c.id)
@@ -98,7 +98,6 @@ async function main(): Promise<void> {
       'test-unit': 'skip',
       'test-e2e': 'skip',
     }
-    results[c.id] = result
 
     try {
       await materialize({
@@ -113,8 +112,13 @@ async function main(): Promise<void> {
       run('pnpm db-test-setup', out)
     } catch (err) {
       console.error(`[${c.id}] setup failed:`, err)
+      // Leave results[c.id] null so the matrix counts this combo as red.
+      results[c.id] = null
       continue
     }
+
+    // Setup OK — only now record the result object the stages fill in.
+    results[c.id] = result
 
     result.typecheck = tryStage('pnpm typecheck', out)
     result['test-unit'] = tryStage('pnpm exec vitest run', out)
