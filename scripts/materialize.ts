@@ -53,7 +53,32 @@ interface AppendColumnOp {
   content: string
 }
 
-type PatchOp = InsertAtSentinelOp | RemoveKeyOp | AppendColumnOp
+interface RemoveBetweenSentinelsOp {
+  op: 'remove-between-sentinels'
+  file: string
+  /** Sentinel token opening the block (line removed too). */
+  start: string
+  /** Sentinel token closing the block (line removed too). */
+  end: string
+}
+
+interface ReplaceBetweenSentinelsOp {
+  op: 'replace-between-sentinels'
+  file: string
+  /** Sentinel token opening the block (line removed too). */
+  start: string
+  /** Sentinel token closing the block (line removed too). */
+  end: string
+  /** Replacement inserted at the block's position, indented to `start`. */
+  content: string
+}
+
+type PatchOp =
+  | InsertAtSentinelOp
+  | RemoveKeyOp
+  | AppendColumnOp
+  | RemoveBetweenSentinelsOp
+  | ReplaceBetweenSentinelsOp
 
 interface DepsFile {
   dependencies?: Record<string, string>
@@ -400,6 +425,101 @@ function applyAppendColumn(outDir: string, op: AppendColumnOp): void {
   fs.writeFileSync(filePath, newSrc)
 }
 
+/**
+ * Removes the inclusive block between the `start` and `end` sentinel lines
+ * (both marker lines are dropped along with everything in between). Used by the
+ * `passwordless` combo to strip the email+password UI that the base ships.
+ * Fails loudly if either sentinel is missing so a stale patch can't silently
+ * leave the block in place.
+ */
+/**
+ * Locates the inclusive `[start, end]` line range for a sentinel block, or
+ * throws (with `label` for context) if either marker is missing.
+ */
+function findSentinelBlock(
+  lines: string[],
+  start: string,
+  end: string,
+  file: string,
+  label: string,
+): { startIdx: number; endIdx: number } {
+  const startIdx = lines.findIndex((line) => line.includes(start))
+  if (startIdx === -1) {
+    throw new Error(`${label}: start sentinel '${start}' not found in '${file}'.`)
+  }
+  const endIdx = lines.findIndex(
+    (line, i) => i > startIdx && line.includes(end),
+  )
+  if (endIdx === -1) {
+    throw new Error(
+      `${label}: end sentinel '${end}' not found after '${start}' in '${file}'.`,
+    )
+  }
+  return { startIdx, endIdx }
+}
+
+function applyRemoveBetweenSentinels(
+  outDir: string,
+  op: RemoveBetweenSentinelsOp,
+): void {
+  const filePath = path.join(outDir, op.file)
+  if (!fs.existsSync(filePath)) {
+    throw new Error(
+      `remove-between-sentinels: target file '${op.file}' does not exist in output.`,
+    )
+  }
+  const original = fs.readFileSync(filePath, 'utf8')
+  const eol = original.includes('\r\n') ? '\r\n' : '\n'
+  const lines = original.split(/\r?\n/)
+
+  const { startIdx, endIdx } = findSentinelBlock(
+    lines,
+    op.start,
+    op.end,
+    op.file,
+    'remove-between-sentinels',
+  )
+
+  lines.splice(startIdx, endIdx - startIdx + 1)
+  fs.writeFileSync(filePath, lines.join(eol))
+}
+
+/**
+ * Replaces a sentinel block (both markers included) with `content`, indented to
+ * match the `start` marker line. Used by the `2fa` extra to point the sign-up
+ * redirect at the post-signup 2FA setup page.
+ */
+function applyReplaceBetweenSentinels(
+  outDir: string,
+  op: ReplaceBetweenSentinelsOp,
+): void {
+  const filePath = path.join(outDir, op.file)
+  if (!fs.existsSync(filePath)) {
+    throw new Error(
+      `replace-between-sentinels: target file '${op.file}' does not exist in output.`,
+    )
+  }
+  const original = fs.readFileSync(filePath, 'utf8')
+  const eol = original.includes('\r\n') ? '\r\n' : '\n'
+  const lines = original.split(/\r?\n/)
+
+  const { startIdx, endIdx } = findSentinelBlock(
+    lines,
+    op.start,
+    op.end,
+    op.file,
+    'replace-between-sentinels',
+  )
+
+  const indent = leadingIndent(lines[startIdx])
+  const inserted = op.content
+    .split(/\r?\n/)
+    .map((l) => (l.length > 0 ? indent + l : l))
+
+  lines.splice(startIdx, endIdx - startIdx + 1, ...inserted)
+  fs.writeFileSync(filePath, lines.join(eol))
+}
+
 function applyPatches(
   outDir: string,
   ops: PatchOp[],
@@ -415,6 +535,12 @@ function applyPatches(
         break
       case 'append-column':
         applyAppendColumn(outDir, op)
+        break
+      case 'remove-between-sentinels':
+        applyRemoveBetweenSentinels(outDir, op)
+        break
+      case 'replace-between-sentinels':
+        applyReplaceBetweenSentinels(outDir, op)
         break
       default: {
         const unknown = op as { op?: string }
@@ -592,10 +718,39 @@ export async function materialize(
   }
 
   // 3d. Combo-level tweaks: passwordless drops email+password sign-in (doc §4.4).
+  // Removes the backend key AND the base's password UI (form + its import) from
+  // login/signup, leaving the shared email field, magic-link and passkey. The
+  // signup page stays valid — new accounts are created via magic-link.
   if (opts.combo === 'passwordless') {
     applyPatches(
       opts.outDir,
-      [{ op: 'remove-key', file: 'src/auth.ts', key: 'emailAndPassword' }],
+      [
+        { op: 'remove-key', file: 'src/auth.ts', key: 'emailAndPassword' },
+        {
+          op: 'remove-between-sentinels',
+          file: 'src/pages/login.tsx',
+          start: '@extras:login-pw-imports-start',
+          end: '@extras:login-pw-imports-end',
+        },
+        {
+          op: 'remove-between-sentinels',
+          file: 'src/pages/login.tsx',
+          start: '@extras:login-pw-form-start',
+          end: '@extras:login-pw-form-end',
+        },
+        {
+          op: 'remove-between-sentinels',
+          file: 'src/pages/signup.tsx',
+          start: '@extras:signup-pw-imports-start',
+          end: '@extras:signup-pw-imports-end',
+        },
+        {
+          op: 'remove-between-sentinels',
+          file: 'src/pages/signup.tsx',
+          start: '@extras:signup-pw-form-start',
+          end: '@extras:signup-pw-form-end',
+        },
+      ],
       'passwordless',
     )
   }

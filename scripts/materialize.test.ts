@@ -370,6 +370,162 @@ describe('remove-key', () => {
 })
 
 // ---------------------------------------------------------------------------
+// remove-between-sentinels
+// ---------------------------------------------------------------------------
+
+describe('remove-between-sentinels', () => {
+  test('removes the inclusive block, keeping surrounding lines', async () => {
+    writeBaseFile('package.json', minimalPackageJson())
+    writeBaseFile(
+      'src/page.tsx',
+      [
+        'const keepTop = 1',
+        '// @extras:pw-start',
+        'const dropped = 2',
+        '// @extras:pw-end',
+        'const keepBottom = 3',
+        '',
+      ].join('\n'),
+    )
+    writeExtra('rm-block', {
+      patches: [
+        {
+          op: 'remove-between-sentinels',
+          file: 'src/page.tsx',
+          start: '@extras:pw-start',
+          end: '@extras:pw-end',
+        },
+      ],
+    })
+
+    await run({ combo: 'email', addons: ['rm-block'] })
+    const out = read('src/page.tsx')
+    expect(out).toContain('const keepTop = 1')
+    expect(out).toContain('const keepBottom = 3')
+    expect(out).not.toContain('const dropped = 2')
+    expect(out).not.toContain('@extras:')
+  })
+
+  test('throws when a sentinel is missing', async () => {
+    writeBaseFile('package.json', minimalPackageJson())
+    writeBaseFile('src/page.tsx', 'const only = 1\n// @extras:pw-start\n')
+    writeExtra('rm-broken', {
+      patches: [
+        {
+          op: 'remove-between-sentinels',
+          file: 'src/page.tsx',
+          start: '@extras:pw-start',
+          end: '@extras:pw-end',
+        },
+      ],
+    })
+
+    await expect(run({ combo: 'email', addons: ['rm-broken'] })).rejects.toThrow(
+      /end sentinel/,
+    )
+  })
+
+  test('replace-between-sentinels swaps the block for new content', async () => {
+    writeBaseFile('package.json', minimalPackageJson())
+    writeBaseFile(
+      'src/page.tsx',
+      [
+        'const opts = {',
+        '  name,',
+        '  // @extras:cb-start',
+        "  callbackURL: '/',",
+        '  // @extras:cb-end',
+        '}',
+        '',
+      ].join('\n'),
+    )
+    writeExtra('rep-block', {
+      patches: [
+        {
+          op: 'replace-between-sentinels',
+          file: 'src/page.tsx',
+          start: '@extras:cb-start',
+          end: '@extras:cb-end',
+          content: "callbackURL: '/welcome',",
+        },
+      ],
+    })
+
+    await run({ combo: 'email', addons: ['rep-block'] })
+    const out = read('src/page.tsx')
+    expect(out).toContain("callbackURL: '/welcome',")
+    expect(out).not.toContain("callbackURL: '/',")
+    expect(out).not.toContain('@extras:')
+    // Indentation of the start marker (2 spaces) is inherited.
+    expect(out).toContain("  callbackURL: '/welcome',")
+  })
+
+  test('passwordless combo strips the password UI from login/signup', async () => {
+    writeBaseFile('package.json', minimalPackageJson())
+    writeBaseFile(
+      'src/auth.ts',
+      'export const auth = betterAuth({\n  emailAndPassword: { enabled: true },\n  plugins: [],\n});\n',
+    )
+    const loginPage = [
+      '// @extras:login-pw-imports-start',
+      "import { PasswordSignIn } from '~/components/auth/password-sign-in'",
+      '// @extras:login-pw-imports-end',
+      'export default function Login() {',
+      '  return (',
+      '    <>',
+      '      <EmailField />',
+      '      {/* @extras:login-magic-link */}',
+      '      {/* @extras:login-pw-form-start */}',
+      '      <PasswordSignIn />',
+      '      {/* @extras:login-pw-form-end */}',
+      '      <a href="/signup">Criar conta</a>',
+      '    </>',
+      '  )',
+      '}',
+      '',
+    ].join('\n')
+    writeBaseFile('src/pages/login.tsx', loginPage)
+    writeBaseFile(
+      'src/pages/signup.tsx',
+      [
+        '// @extras:signup-pw-imports-start',
+        "import { PasswordSignUp } from '~/components/auth/password-sign-up'",
+        '// @extras:signup-pw-imports-end',
+        'export default function Signup() {',
+        '  return (',
+        '    <>',
+        '      <EmailField />',
+        '      {/* @extras:signup-pw-form-start */}',
+        '      <PasswordSignUp />',
+        '      {/* @extras:signup-pw-form-end */}',
+        '    </>',
+        '  )',
+        '}',
+        '',
+      ].join('\n'),
+    )
+    // passwordless resolves to these two extras — they must exist.
+    writeExtra('magic-link', {})
+    writeExtra('passkey', {})
+
+    await run({ combo: 'passwordless' })
+
+    const login = read('src/pages/login.tsx')
+    expect(login).not.toContain('PasswordSignIn')
+    expect(login).toContain('<EmailField />')
+    expect(login).toContain('Criar conta')
+    expect(login).not.toContain('@extras:')
+
+    const signup = read('src/pages/signup.tsx')
+    expect(signup).not.toContain('PasswordSignUp')
+    expect(signup).toContain('<EmailField />')
+
+    // Backend key gone too.
+    expect(read('src/auth.ts')).not.toContain('emailAndPassword')
+  })
+})
+
+// ---------------------------------------------------------------------------
 // append-column
 // ---------------------------------------------------------------------------
 
