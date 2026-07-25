@@ -46,5 +46,12 @@
     "file": "src/components/settings/security-section.tsx",
     "sentinel": "@extras:security-2fa-block",
     "content": "          <TwoFactorSettings />"
+  },
+  {
+    "op": "replace-between-sentinels",
+    "file": "src/components/auth/password-sign-up.tsx",
+    "start": "@extras:signup-callback-start",
+    "end": "@extras:signup-callback-end",
+    "content": "callbackURL: '/welcome',"
   }
 ]

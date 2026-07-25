@@ -17,8 +17,8 @@ import {
   InputOTPSlot,
 } from '~/components/ui/input-otp'
 import { Label } from '~/components/ui/label'
-import { mapAuthError } from '~/lib/auth-errors'
 import { authClient } from '~/lib/auth-client'
+import { mapAuthError } from '~/lib/auth-errors'
 import type { NextPageWithLayout } from './_app'
 
 const TwoFactorPage: NextPageWithLayout = () => {
@@ -48,6 +48,12 @@ const TwoFactorPage: NextPageWithLayout = () => {
       setIsPending(false)
       return
     }
+
+    // verifyTotp sets the session cookie but does not refresh the short-lived
+    // cookie cache, so a plain redirect would land on a page that reads the
+    // stale pre-2FA cached session and looks logged out (a hard reload doesn't
+    // help — the cache is still valid). Force a fresh read to repopulate it.
+    await authClient.getSession({ query: { disableCookieCache: true } })
 
     router.push('/')
   }
@@ -116,9 +122,7 @@ const TwoFactorPage: NextPageWithLayout = () => {
             <Button
               type="submit"
               className="w-full"
-              disabled={
-                isPending || (mode === 'totp' && totpCode.length < 6)
-              }
+              disabled={isPending || (mode === 'totp' && totpCode.length < 6)}
             >
               {isPending ? 'Verificando…' : 'Verificar'}
             </Button>
