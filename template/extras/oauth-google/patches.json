@@ -3,7 +3,7 @@
     "op": "insert-at-sentinel",
     "file": "src/auth.ts",
     "sentinel": "@extras:social-providers",
-    "content": "if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {\n  socialProviders.google = {\n    clientId: env.GOOGLE_CLIENT_ID,\n    clientSecret: env.GOOGLE_CLIENT_SECRET,\n  }\n}"
+    "content": "if (env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET) {\n  socialProviders.google = {\n    clientId: env.GOOGLE_CLIENT_ID,\n    clientSecret: env.GOOGLE_CLIENT_SECRET,\n    prompt: 'select_account',\n  }\n}"
   },
   {
     "op": "insert-at-sentinel",

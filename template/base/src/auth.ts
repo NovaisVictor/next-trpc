@@ -14,6 +14,9 @@ type SocialProviderEntry =
   | {
       clientId: string
       clientSecret: string
+      // Controls the provider's auth screen (e.g. Google's account chooser).
+      // Ignored by providers that don't support it (e.g. GitHub).
+      prompt?: 'select_account' | 'consent' | 'login' | 'none'
     }
   // Some providers (e.g. Apple) require an async factory to mint a short-lived client secret.
   | (() => Promise<{
@@ -85,6 +88,20 @@ export const auth = betterAuth({
   user: {
     deleteUser: {
       enabled: true,
+      // Fires only when deleteUser is called WITHOUT a password (OAuth-only
+      // accounts). Password accounts delete directly via re-auth. Following the
+      // link confirms and deletes the account.
+      sendDeleteAccountVerification: async ({ user, url }) => {
+        if (env.NODE_ENV !== 'production') {
+          console.log(`[delete-account] ${user.email} → ${url}`)
+        }
+        await resend.emails.send({
+          from: FROM_EMAIL,
+          to: user.email,
+          subject: `Confirme a exclusão da sua conta — ${APP_NAME}`,
+          html: `<p>Olá ${user.name ?? ''},</p><p>Recebemos um pedido para excluir permanentemente sua conta. Clique abaixo para confirmar:</p><p><a href="${url}">${url}</a></p><p>Se não foi você, ignore este email.</p>`,
+        })
+      },
     },
     changeEmail: {
       enabled: true,
